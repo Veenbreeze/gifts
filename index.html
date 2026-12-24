@@ -10,21 +10,6 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800&family=DM+Serif+Display:ital@0;1&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <title>Victor Tech: Digital Gifts</title>
-    <!-- GitHub Pages SPA redirect handler -->
-    <script>
-      (function(l) {
-        if (l.search[1] === 'p') {
-          var decoded = l.search.slice(3).split('&').map(function(s) {
-            return s.replace(/~and~/g, '&');
-          }).join('?');
-          var path = decoded.split('?')[0];
-          var rest = decoded.slice(path.length);
-          window.history.replaceState(null, null,
-            l.pathname.slice(0, -1) + (path.startsWith('/') ? path : '/' + path) + rest + l.hash
-          );
-        }
-      }(window.location));
-    </script>
   </head>
   <body>
     <div id="root"></div>
