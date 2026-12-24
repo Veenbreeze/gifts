@@ -1,0 +1,2 @@
+[functions.send-thankyou]
+verify_jwt = false

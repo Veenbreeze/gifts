@@ -1,0 +1,172 @@
+/* Ambient particles and chapter sparkle bursts */
+
+.book-fx {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 4;
+}
+.book-fx-layer { position: absolute; inset: 0; overflow: hidden; }
+.book-fx-layer > span { position: absolute; display: block; }
+
+.fx-snow > span {
+  left: var(--left); top: -10%;
+  width: var(--size); height: var(--size);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 0 8px 2px rgba(255, 255, 255, 0.55);
+  animation: bkSnow var(--dur) linear var(--delay) infinite;
+  opacity: 0;
+}
+.fx-petals > span {
+  left: var(--left); top: -10%;
+  width: calc(var(--size) * 1.5); height: var(--size);
+  border-radius: 80% 0 80% 0;
+  background: var(--book-label, #c9869b);
+  opacity: 0.42;
+  animation: bkPetal var(--dur) ease-in-out var(--delay) infinite;
+}
+.fx-petals > span:nth-child(3n) { background: var(--book-foil, #e8c67a); }
+.fx-petals > span:nth-child(4n) { background: #f4c8d4; }
+
+.fx-confetti > span {
+  left: var(--left); top: -8%;
+  width: calc(var(--size) * 1.1); height: calc(var(--size) * 0.55);
+  border-radius: 1px;
+  background: var(--book-foil, #e8c67a);
+  animation: bkConfetti var(--dur) linear var(--delay) infinite;
+  opacity: 0;
+}
+.fx-confetti > span:nth-child(3n) { background: #f28aad; }
+.fx-confetti > span:nth-child(3n + 1) { background: #7bc9c0; }
+.fx-confetti > span:nth-child(4n) { background: #f5c04b; }
+
+.fx-stars > span {
+  left: var(--left); top: var(--top);
+  width: calc(var(--size) * 0.85); height: calc(var(--size) * 0.85);
+  background: var(--book-foil, #e8c67a);
+  clip-path: polygon(50% 0%, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0% 50%, 39% 39%);
+  filter: drop-shadow(0 0 4px rgba(255, 224, 150, 0.85));
+  animation: bkTwinkle var(--twinkle) ease-in-out var(--delay) infinite;
+  opacity: 0;
+}
+.fx-firework > span {
+  left: var(--left); top: var(--top);
+  width: 88px; height: 88px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, rgba(255, 244, 205, 0.9) 0 3px, transparent 4px),
+    repeating-conic-gradient(from 0deg, rgba(242, 203, 107, 0.82) 0 1.5deg, transparent 1.5deg 22.5deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0 12%, transparent 72%);
+  mask-image: radial-gradient(circle, #000 0 12%, transparent 72%);
+  animation: bkBurst 4.8s ease-out var(--delay) infinite;
+  opacity: 0;
+}
+.fx-glow > span {
+  left: var(--left); top: var(--top);
+  width: 110px; height: 110px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--book-foil, #e8c67a), transparent 68%);
+  filter: blur(14px);
+  animation: bkGlow var(--dur) ease-in-out var(--delay) infinite;
+  opacity: 0.14;
+}
+.fx-leaves > span {
+  left: var(--left); top: -8%;
+  width: calc(var(--size) * 1.7); height: calc(var(--size) * 0.8);
+  border-radius: 80% 0 80% 0;
+  background: var(--book-foil, #e8c67a);
+  opacity: 0.32;
+  animation: bkLeaf var(--dur) ease-in-out var(--delay) infinite;
+}
+
+.book-fx-lights { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+.gc-bulb { animation: bkBulb 2.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.gc-bulb-1 { animation-delay: -0.7s; }
+.gc-bulb-2 { animation-delay: -1.4s; }
+.gc-bulb-3 { animation-delay: -2.1s; }
+
+@keyframes bkBulb {
+  0%, 100% { opacity: 0.45; filter: drop-shadow(0 0 1px rgba(255, 220, 130, 0.3)); }
+  50% { opacity: 1; filter: drop-shadow(0 0 7px rgba(255, 220, 130, 0.95)); }
+}
+@keyframes bkSnow {
+  0% { transform: translate3d(0, -10%, 0); opacity: 0; }
+  12% { opacity: 0.9; }
+  85% { opacity: 0.85; }
+  100% { transform: translate3d(var(--drift), 115%, 0); opacity: 0; }
+}
+@keyframes bkPetal {
+  0% { transform: translate3d(0, -12%, 0) rotate(0deg); opacity: 0; }
+  15% { opacity: 0.5; }
+  50% { transform: translate3d(18px, 50%, 0) rotate(160deg); }
+  85% { opacity: 0.4; }
+  100% { transform: translate3d(-16px, 112%, 0) rotate(340deg); opacity: 0; }
+}
+@keyframes bkConfetti {
+  0% { transform: translate3d(0, -10%, 0) rotate(0deg); opacity: 0; }
+  10% { opacity: 0.75; }
+  100% { transform: translate3d(var(--drift), 115%, 0) rotate(520deg); opacity: 0; }
+}
+@keyframes bkTwinkle {
+  0%, 100% { opacity: 0; transform: scale(0.6) rotate(0deg); }
+  50% { opacity: 0.95; transform: scale(1.2) rotate(20deg); }
+}
+@keyframes bkBurst {
+  0% { opacity: 0; transform: scale(0.2) rotate(0deg); }
+  18% { opacity: 0.85; transform: scale(1.1) rotate(18deg); }
+  45% { opacity: 0; transform: scale(1.55) rotate(42deg); }
+  100% { opacity: 0; transform: scale(1.55) rotate(42deg); }
+}
+@keyframes bkGlow {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.1; }
+  50% { transform: translate3d(12px, -18px, 0) scale(1.25); opacity: 0.24; }
+}
+@keyframes bkLeaf {
+  0% { transform: translate3d(0, -10%, 0) rotate(-20deg); opacity: 0; }
+  20% { opacity: 0.36; }
+  50% { transform: translate3d(-22px, 50%, 0) rotate(70deg); }
+  85% { opacity: 0.28; }
+  100% { transform: translate3d(16px, 112%, 0) rotate(190deg); opacity: 0; }
+}
+
+/* Chapter sparkle */
+.sparkle-burst {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  z-index: 20;
+  overflow: hidden;
+}
+.sparkle-burst-ring {
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  animation: bkRing 900ms ease-out forwards;
+}
+.sparkle-burst > span {
+  position: absolute;
+  width: 9px; height: 9px;
+  background: #fff4cc;
+  clip-path: polygon(50% 0%, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0% 50%, 39% 39%);
+  filter: drop-shadow(0 0 6px #f6d479);
+  animation: bkSpark 900ms ease-out var(--delay) forwards;
+}
+@keyframes bkSpark {
+  0% { opacity: 0; transform: rotate(var(--angle)) translateX(0) scale(0.3); }
+  35% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--angle)) translateX(var(--dist)) scale(1.1); }
+}
+@keyframes bkRing {
+  0% { opacity: 0; transform: scale(0.4); }
+  35% { opacity: 0.9; }
+  100% { opacity: 0; transform: scale(1.6); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book-fx, .sparkle-burst { display: none; }
+  .gc-bulb { animation: none; opacity: 0.9; }
+}

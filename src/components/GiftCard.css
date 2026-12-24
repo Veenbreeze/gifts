@@ -1,0 +1,456 @@
+﻿/* ==========================================================================
+   Rich illustrated greeting cards: layered artwork, ornate frames,
+   category-specific typography and optional ambient motion.
+   ========================================================================== */
+
+.gift-card {
+  position: relative;
+  width: 100%;
+  min-height: 620px;
+  border-radius: 3.2cqw;
+  overflow: hidden;
+  color: var(--gc-ink, #2a1f1a);
+  container-type: inline-size;
+  box-shadow: 0 22px 60px rgba(20, 16, 12, 0.16);
+  isolation: isolate;
+}
+
+.gc-bg {
+  position: absolute;
+  inset: 0;
+  background: var(--gc-bg);
+  z-index: 0;
+}
+.gc-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.22) 0.6px, transparent 0.6px);
+  background-size: 7px 7px;
+  opacity: 0.55;
+  mix-blend-mode: soft-light;
+}
+
+.card-artwork {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+.card-artwork.is-animated {
+  animation: gcArtBreathe 14s ease-in-out infinite;
+}
+
+/* ---------- Effect layers ---------- */
+.gc-fx-wrap { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 2; }
+.gc-fx { position: absolute; inset: 0; overflow: hidden; }
+.gc-fx > span { position: absolute; display: block; }
+.gc-fx-static .gc-fx > span {
+  left: var(--left);
+  top: var(--top);
+  opacity: 0.58;
+  animation: none !important;
+  transform: none !important;
+}
+
+/* twinkling fairy lights (SVG bulbs) */
+.gc-bulb { animation: gcBulbGlow 2.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.gc-bulb-1 { animation-delay: -0.7s; }
+.gc-bulb-2 { animation-delay: -1.4s; }
+.gc-bulb-3 { animation-delay: -2.1s; }
+
+/* snow */
+.gc-fx-snow > span {
+  left: var(--left);
+  top: -8%;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 0 8px 2px rgba(255, 255, 255, 0.55);
+  animation: gcSnowFall var(--dur) linear var(--delay) infinite;
+  opacity: 0;
+}
+
+/* falling petals */
+.gc-fx-petals > span {
+  left: var(--left);
+  top: -10%;
+  width: calc(var(--size) * 1.5);
+  height: var(--size);
+  border-radius: 80% 0 80% 0;
+  background: var(--gc-label);
+  opacity: 0.45;
+  animation: gcPetalFall var(--dur) ease-in-out var(--delay) infinite;
+}
+.gc-fx-petals > span:nth-child(3n) { background: var(--gc-accent); opacity: 0.38; }
+.gc-fx-petals > span:nth-child(4n) { background: #f6d3dc; opacity: 0.55; }
+
+/* confetti */
+.gc-fx-confetti > span {
+  left: var(--left);
+  top: -8%;
+  width: calc(var(--size) * 1.1);
+  height: calc(var(--size) * 0.55);
+  border-radius: 1px;
+  background: var(--gc-accent);
+  opacity: 0.6;
+  animation: gcConfettiFall var(--dur) linear var(--delay) infinite;
+}
+.gc-fx-confetti > span:nth-child(3n) { background: #f28aad; }
+.gc-fx-confetti > span:nth-child(3n + 1) { background: #7bc9c0; }
+.gc-fx-confetti > span:nth-child(4n) { background: #f5c04b; }
+
+/* sparkling stars */
+.gc-fx-stars > span {
+  left: var(--left);
+  top: var(--top);
+  width: calc(var(--size) * 0.9);
+  height: calc(var(--size) * 0.9);
+  background: var(--gc-accent);
+  clip-path: polygon(50% 0%, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0% 50%, 39% 39%);
+  filter: drop-shadow(0 0 4px rgba(255, 224, 150, 0.8));
+  animation: gcTwinkle var(--twinkle) ease-in-out var(--delay) infinite;
+  opacity: 0;
+}
+
+/* fireworks */
+.gc-fx-firework > span {
+  left: var(--left);
+  top: var(--top);
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, rgba(255, 244, 205, 0.9) 0 3px, transparent 4px),
+    repeating-conic-gradient(from 0deg, rgba(242, 203, 107, 0.8) 0 1.5deg, transparent 1.5deg 22.5deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0 12%, transparent 72%);
+  mask-image: radial-gradient(circle, #000 0 12%, transparent 72%);
+  animation: gcBurst 4.5s ease-out var(--delay) infinite;
+  opacity: 0;
+}
+
+/* soft glowing ornaments */
+.gc-fx-glow > span {
+  left: var(--left);
+  top: var(--top);
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--gc-accent), transparent 68%);
+  opacity: 0.18;
+  filter: blur(12px);
+  animation: gcGlowFloat var(--dur) ease-in-out var(--delay) infinite;
+}
+
+/* drifting leaves */
+.gc-fx-leaves > span {
+  left: var(--left);
+  top: -8%;
+  width: calc(var(--size) * 1.7);
+  height: calc(var(--size) * 0.8);
+  border-radius: 80% 0 80% 0;
+  background: var(--gc-accent);
+  opacity: 0.35;
+  animation: gcLeafDrift var(--dur) ease-in-out var(--delay) infinite;
+}
+
+/* ---------- Content plate ---------- */
+.gc-inner {
+  position: relative;
+  z-index: 3;
+  padding: 7cqw 6.4cqw;
+  min-height: inherit;
+  display: flex;
+}
+.gc-plate {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 6.4cqw 5.8cqw 5cqw;
+  background: var(--gc-panel);
+  border: 1px solid var(--gc-panel-border);
+  border-radius: 2.6cqw;
+  box-shadow: 0 2cqw 6cqw rgba(0, 0, 0, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+  text-align: center;
+}
+.gc-plate::before {
+  content: "";
+  position: absolute;
+  inset: 1.5cqw;
+  border: 1px solid var(--gc-panel-border);
+  border-radius: 1.6cqw;
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+.gc-top { position: relative; margin-bottom: 4cqw; }
+.gc-flourish {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.6cqw;
+  margin-bottom: 2.6cqw;
+  color: var(--gc-accent);
+}
+.gc-flourish span { width: 9cqw; height: 1px; background: currentColor; opacity: 0.65; }
+.gc-flourish i { font-style: normal; font-size: clamp(7px, 2.2cqw, 14px); line-height: 1; }
+
+.gc-eyebrow {
+  font-size: clamp(6px, 1.75cqw, 12px);
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gc-label);
+  margin-bottom: 3cqw;
+}
+.gc-title { display: flex; flex-direction: column; align-items: center; gap: 0.8cqw; }
+.gc-to-label {
+  font-size: clamp(6px, 1.75cqw, 12px);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gc-ink-soft);
+}
+.gc-recipient {
+  font-family: var(--font-display, Georgia, serif);
+  font-size: clamp(16px, 8.6cqw, 58px);
+  line-height: 1.08;
+  font-weight: 400;
+  color: var(--gc-ink);
+  word-wrap: break-word;
+  max-width: 100%;
+}
+.gc-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 3.4cqw;
+}
+.gc-divider span {
+  width: 34cqw;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gc-accent), transparent);
+  position: relative;
+}
+.gc-divider span::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border: 1px solid var(--gc-accent);
+  background: var(--gc-panel);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.gc-message-wrap { position: relative; margin-bottom: 5cqw; }
+.gc-message-label {
+  font-size: clamp(6px, 1.6cqw, 11px);
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gc-label);
+  margin-bottom: 2.6cqw;
+}
+.gc-message {
+  font-size: clamp(7px, 2.45cqw, 16.5px);
+  line-height: 1.9;
+  color: var(--gc-ink);
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+.gc-message p { margin: 0 0 0.8em; }
+.gc-message p:last-child { margin-bottom: 0; }
+.gc-message-empty { opacity: 0.45; }
+
+/* ---------- Photographs integrated into the card ---------- */
+.gc-photos { margin-top: auto; margin-bottom: 5cqw; }
+.gc-section-label {
+  font-size: clamp(6px, 1.6cqw, 11px);
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gc-label);
+  margin-bottom: 2.6cqw;
+}
+.gc-photos-grid { display: grid; gap: 2cqw; }
+.gc-photos-count-1 { grid-template-columns: 1fr; }
+.gc-photos-count-2 { grid-template-columns: 1fr 1fr; }
+.gc-photos-count-3 { grid-template-columns: 1fr 1fr 1fr; }
+.gc-photos-count-4 { grid-template-columns: 1fr 1fr; }
+.gc-photos-count-5 { grid-template-columns: repeat(6, 1fr); }
+.gc-photos-count-5 .gc-photo:nth-child(1),
+.gc-photos-count-5 .gc-photo:nth-child(2),
+.gc-photos-count-5 .gc-photo:nth-child(3) { grid-column: span 2; }
+.gc-photos-count-5 .gc-photo:nth-child(4),
+.gc-photos-count-5 .gc-photo:nth-child(5) { grid-column: span 3; }
+.gc-photo {
+  margin: 0;
+  border-radius: 1.2cqw;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.05);
+  aspect-ratio: 4 / 3;
+  border: 0.65cqw solid var(--gc-photo-border);
+  box-shadow: 0 1cqw 3cqw var(--gc-photo-shadow);
+  transform: rotate(-0.6deg);
+  transition: transform 300ms ease;
+}
+.gc-photo:nth-child(even) { transform: rotate(0.7deg); }
+.gc-photo:hover { transform: rotate(0deg) scale(1.02); }
+.gc-photos-count-1 .gc-photo { aspect-ratio: 16 / 10; }
+.gc-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* ---------- Footer ---------- */
+.gc-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 3cqw;
+  padding-top: 3.4cqw;
+  border-top: 1px solid var(--gc-panel-border);
+  margin-top: auto;
+  text-align: left;
+}
+.gc-from { display: flex; flex-direction: column; gap: 0.5cqw; }
+.gc-from-label {
+  font-size: clamp(6px, 1.55cqw, 11px);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gc-ink-soft);
+}
+.gc-from-name {
+  font-family: var(--font-display, Georgia, serif);
+  font-size: clamp(10px, 3.4cqw, 23px);
+  color: var(--gc-ink);
+  line-height: 1.2;
+  word-wrap: break-word;
+}
+.gc-brand-name {
+  font-size: clamp(5px, 1.4cqw, 10px);
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gc-ink-soft);
+  opacity: 0.8;
+  white-space: nowrap;
+}
+
+/* ---------- Category-specific typography personality ---------- */
+.gc-cat-christmas .gc-recipient,
+.gc-cat-newyear .gc-recipient,
+.gc-cat-custom .gc-recipient,
+.gc-cat-appreciation .gc-recipient {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 700;
+}
+.gc-cat-love .gc-recipient,
+.gc-cat-thankyou .gc-recipient {
+  font-family: 'DM Serif Display', Georgia, serif;
+  font-style: italic;
+}
+.gc-cat-birthday .gc-recipient,
+.gc-cat-friendship .gc-recipient,
+.gc-cat-congratulations .gc-recipient {
+  font-family: 'Fredoka', system-ui, sans-serif;
+  font-weight: 700;
+}
+.gc-cat-newyear .gc-eyebrow,
+.gc-cat-newyear .gc-message-label,
+.gc-cat-newyear .gc-section-label { letter-spacing: 0.26em; }
+.gc-cat-birthday .gc-photo { border-radius: 2cqw; }
+.gc-cat-love .gc-photo { border-radius: 1cqw; }
+
+/* ---------- Compact thumbnails (design picker / previews) ---------- */
+.gc-compact {
+  min-height: 0;
+  aspect-ratio: 640 / 900;
+  border-radius: 2.8cqw;
+  box-shadow: 0 8px 20px rgba(20, 16, 12, 0.12);
+}
+.gc-compact .gc-inner { padding: 6.5cqw 5.5cqw; }
+.gc-compact .gc-plate { padding: 5.5cqw 4.8cqw 4cqw; }
+.gc-compact .gc-recipient { font-size: clamp(14px, 9cqw, 44px); }
+.gc-compact .gc-top { margin-bottom: 2.4cqw; }
+.gc-compact .gc-flourish { margin-bottom: 2cqw; }
+.gc-compact .gc-divider { margin-top: 2.4cqw; }
+.gc-compact .gc-message-wrap {
+  margin-bottom: 3cqw;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+.gc-compact .gc-message { font-size: clamp(6px, 2.5cqw, 13px); line-height: 1.7; }
+.gc-compact .gc-footer { padding-top: 2cqw; }
+
+/* ---------- Animations ---------- */
+@keyframes gcBulbGlow {
+  0%, 100% { opacity: 0.5; filter: drop-shadow(0 0 1px rgba(255, 220, 130, 0.3)); }
+  50% { opacity: 1; filter: drop-shadow(0 0 7px rgba(255, 220, 130, 0.95)); }
+}
+@keyframes gcSnowFall {
+  0% { transform: translate3d(0, -10%, 0); opacity: 0; }
+  12% { opacity: 0.9; }
+  85% { opacity: 0.85; }
+  100% { transform: translate3d(var(--drift), 115%, 0); opacity: 0; }
+}
+@keyframes gcPetalFall {
+  0% { transform: translate3d(0, -12%, 0) rotate(0deg); opacity: 0; }
+  15% { opacity: 0.5; }
+  50% { transform: translate3d(18px, 50%, 0) rotate(160deg); }
+  85% { opacity: 0.45; }
+  100% { transform: translate3d(-14px, 112%, 0) rotate(340deg); opacity: 0; }
+}
+@keyframes gcConfettiFall {
+  0% { transform: translate3d(0, -10%, 0) rotate(0deg); opacity: 0; }
+  10% { opacity: 0.75; }
+  100% { transform: translate3d(var(--drift), 115%, 0) rotate(540deg); opacity: 0; }
+}
+@keyframes gcTwinkle {
+  0%, 100% { opacity: 0; transform: scale(0.6) rotate(0deg); }
+  50% { opacity: 0.95; transform: scale(1.2) rotate(20deg); }
+}
+@keyframes gcBurst {
+  0% { opacity: 0; transform: scale(0.2) rotate(0deg); }
+  18% { opacity: 0.85; transform: scale(1.1) rotate(18deg); }
+  45% { opacity: 0; transform: scale(1.55) rotate(42deg); }
+  100% { opacity: 0; transform: scale(1.55) rotate(42deg); }
+}
+@keyframes gcGlowFloat {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.12; }
+  50% { transform: translate3d(12px, -18px, 0) scale(1.25); opacity: 0.26; }
+}
+@keyframes gcLeafDrift {
+  0% { transform: translate3d(0, -10%, 0) rotate(-20deg); opacity: 0; }
+  20% { opacity: 0.4; }
+  50% { transform: translate3d(-22px, 50%, 0) rotate(70deg); }
+  85% { opacity: 0.3; }
+  100% { transform: translate3d(16px, 112%, 0) rotate(190deg); opacity: 0; }
+}
+@keyframes gcArtBreathe {
+  0%, 100% { transform: scale(1); opacity: 0.96; }
+  50% { transform: scale(1.012); opacity: 1; }
+}
+
+.gift-card:not(.is-animated) .gc-fx-wrap,
+.gift-card:not(.is-animated) .card-artwork { animation: none; }
+.gift-card:not(.is-animated) .gc-bulb { animation: none; opacity: 0.9; }
+
+@media (prefers-reduced-motion: reduce) {
+  .gift-card .gc-fx-wrap { display: none; }
+  .gift-card .card-artwork,
+  .gift-card .gc-bulb,
+  .gift-card .gc-photo { animation: none !important; transition: none !important; }
+}
+
+@media (max-width: 640px) {
+  .gift-card { min-height: 520px; }
+}
